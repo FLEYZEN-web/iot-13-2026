@@ -24,11 +24,12 @@ class Musician:
 
     def __str__(self):
         return f"Ім'я: {self.name}, Вік: {self.age}, Гонорар: {self.gonorar}"
+
     def show_info(self):
         print(f"Ім'я: {self.name}, Вік: {self.age}, Гонорар: {self.gonorar}")
 
     def __repr__(self):
-        return f"Musician({self.name}, {self.age}, {self.gonorar})"
+        return f"Musician({self.name!r}, {self.age}, {self.gonorar})"
 
     def __del__(self):
         print(f"Деструктор Musician: об'єкт '{self.name}' видалено.")
@@ -37,8 +38,9 @@ class Musician:
 class MusicFestival:
     def __init__(self, name='', max_bid=0, vikonavtsi=None):
         self.name = name
-        self.max_bid = max_bid
         self.vikonavtsi = []
+        self.max_bid = 0
+        self.set_max_bid(max_bid)
         if vikonavtsi is None:
             vikonavtsi = []
         for musician in vikonavtsi:
@@ -54,12 +56,21 @@ class MusicFestival:
         return self.max_bid
 
     def get_vikonavtsi(self):
-        return self.vikonavtsi
+        # Повертаємо копію, щоб зовнішній код не міг змінити внутрішній
+        # список напряму й обійти перевірку max_bid.
+        return list(self.vikonavtsi)
 
     def set_name(self, name):
         self.name = name
 
     def set_max_bid(self, max_bid):
+        if max_bid < 0:
+            raise ValueError("Максимальний бюджет не може бути від'ємним.")
+        if max_bid < self.get_total_cost():
+            raise ValueError(
+                "Максимальний бюджет не може бути меншим за поточну "
+                f"загальну вартість виконавців ({self.get_total_cost()})."
+            )
         self.max_bid = max_bid
 
     def set_vikonavtsi(self, vikonavtsi):
@@ -71,7 +82,7 @@ class MusicFestival:
         return f"Назва: {self.name}, Максимальний бюджет: {self.max_bid}, Виконавці: {self.vikonavtsi}"
 
     def get_total_cost(self):
-            return sum(musician.get_gonorar() for musician in self.vikonavtsi)
+        return sum(musician.get_gonorar() for musician in self.vikonavtsi)
 
     def add_musician(self, musician):
         if musician in self.vikonavtsi:
@@ -121,5 +132,6 @@ def main():
 
     for i in festival.get_vikonavtsi():
         print(i.get_name())
+
 
 main()
